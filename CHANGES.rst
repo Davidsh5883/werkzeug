@@ -238,6 +238,10 @@ Version 3.2.0
     ``host_is_trusted`` is optional. :pr:`3113`
 -   ``ContentSecurityPolicy`` accepts directives with only a name and no space
     or value as booleans, storing them as ``csp[key] = None``.
+-   ``ContentSecurityPolicy.from_header`` lowercases directive names and
+    ignores duplicate directives after the first, matching how browsers
+    parse the header. Empty segments are ignored, and a tab may separate a
+    directive name from its value.
 -   Added properties for the ``required_trusted_types_for``, ``trusted_types``,
     and ``upgrade_insecure_requests`` CSP directives. :pr:`3114`
 -   The development server does not send an extra ``100 Continue`` response, as

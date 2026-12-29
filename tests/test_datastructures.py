@@ -825,6 +825,32 @@ class TestContentSecurityPolicy:
         assert "default-src * 'self' quart.com" in policies
         assert "img-src 'none'" in policies
 
+    def test_from_header_directive_case(self):
+        csp = ds.ContentSecurityPolicy.from_header("SCRIPT-SRC 'unsafe-inline' *")
+        assert csp.script_src == "'unsafe-inline' *"
+        assert csp.to_header() == "script-src 'unsafe-inline' *"
+
+    def test_from_header_duplicate_directive(self):
+        # Browsers ignore duplicate directives after the first.
+        csp = ds.ContentSecurityPolicy.from_header(
+            "script-src 'unsafe-inline' *; SCRIPT-SRC 'none'"
+        )
+        assert csp.script_src == "'unsafe-inline' *"
+        assert csp.to_header() == "script-src 'unsafe-inline' *"
+
+    def test_from_header_tab_and_empty_segments(self):
+        csp = ds.ContentSecurityPolicy.from_header(
+            "script-src\t'unsafe-inline';; default-src 'self';"
+        )
+        assert csp.script_src == "'unsafe-inline'"
+        assert csp.default_src == "'self'"
+        assert "" not in csp
+
+    def test_from_header_tighten_uppercase_directive(self):
+        csp = ds.ContentSecurityPolicy.from_header("SCRIPT-SRC *")
+        csp.script_src = "'self'"
+        assert csp.to_header() == "script-src 'self'"
+
 
 class TestAccept:
     storage_class = ds.Accept

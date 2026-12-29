@@ -142,17 +142,28 @@ class ContentSecurityPolicy(CallbackDict[str, t.Any]):
         if not value:
             return cls()
 
-        items: list[tuple[str, str | None]] = []
+        items: dict[str, str | None] = {}
 
         for policy in value.split(";"):
             policy = policy.strip(" \t")
 
-            # Ignore badly formatted policies (no space)
-            if " " in policy:
-                directive, _, value = policy.partition(" ")
-                items.append((directive.strip(" \t"), value.strip(" \t")))
+            if not policy:
+                continue
+
+            parts = policy.split(None, 1)
+
+            # Directive names are case-insensitive and stored lowercase.
+            # Duplicate directives are ignored, the first takes precedence,
+            # matching how browsers parse the header.
+            directive = parts[0].lower()
+
+            if directive in items:
+                continue
+
+            if len(parts) == 2:
+                items[directive] = parts[1].strip(" \t")
             else:
-                items.append((policy, None))
+                items[directive] = None
 
         return cls(items)
 
